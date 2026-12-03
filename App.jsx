@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getMonthlyBudget, isDemoMode, listExpenses, listFixedFees } from '../Omar_Hassan_Ebayah/expensesService.js';
-import ExpensesPage from '../Seif_Wael/ExpensesPage.jsx';
-import BudgetsPage from '../Eledrisi_Mohaned/BudgetsPage.jsx';
-import AnalyticsPage from '../Eledrisi_Mohaned/AnalyticsPage.jsx';
+import { getMonthlyBudget, isDemoMode, listExpenses, listFixedFees } from './expensesService.js';
+import ExpensesPage from './ExpensesPage.jsx';
+import BudgetsPage from './BudgetsPage.jsx';
+import AnalyticsPage from './AnalyticsPage.jsx';
 import './app.css';
 
 const money=new Intl.NumberFormat('en-HU',{style:'currency',currency:'HUF',maximumFractionDigits:0});
