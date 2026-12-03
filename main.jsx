@@ -8,7 +8,7 @@ import './app.css';
 
 function Root() {
   const [user, setUser] = React.useState(() => SpendWiseStorage.getCurrentUser());
-  if (user) return <App />;
+  if (user) return <><App /><button type="button" onClick={() => { SpendWiseStorage.logout(); setUser(null); }} style={{ position: 'fixed', top: 12, right: 78, zIndex: 100, padding: '9px 14px', border: '1px solid #d5ddd6', borderRadius: 9, background: '#fff', color: '#184b3d', font: 'inherit', fontWeight: 700, cursor: 'pointer' }}>Log out</button></>;
   return <Login onLogin={setUser} />;
 }
 
