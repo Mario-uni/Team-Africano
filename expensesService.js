@@ -1,5 +1,6 @@
 import { supabase } from './supabaseClient.js';
 const E='spendwise-expenses', B='spendwise-budgets', F='spendwise-fixed-fees';
+export const isDemoMode = !supabase;
 const today=()=>new Date().toISOString().slice(0,10);
 const seed=[{id:'e1',amount:1850,category:'Food',note:'Lunch with friends',spent_at:today()},{id:'e2',amount:1200,category:'Transport',note:'Campus bus tickets',spent_at:today()},{id:'e3',amount:1200,category:'Study',note:'Notebooks and pens',spent_at:today()},{id:'e4',amount:1800,category:'Food',note:'Groceries',spent_at:today()}];
 function read(key,fallback){try{const x=localStorage.getItem(key);return x?JSON.parse(x):fallback}catch{return fallback}}
