@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 
 export default defineConfig({
   base: '/Team-Africano/',
+  esbuild: { jsx: 'automatic' },
   build: {
     rollupOptions: {
       input: {
