@@ -1,0 +1,282 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpendWise - Budget Tracker</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #f1f4f9;
+            color: #202b40;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        header {
+            background: #182b49;
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px #0000000d;
+        }
+
+        .card h3 {
+            font-size: 14px;
+            color: #777;
+        }
+
+        .card p {
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .income { color: #159957; }
+        .expense { color: #dc4444; }
+
+        form {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+
+        button {
+            background: #182b49;
+            color: white;
+            cursor: pointer;
+            border: none;
+        }
+
+        button:hover {
+            background: #29466f;
+        }
+
+        .history {
+            margin-top: 25px;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        .transaction {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .delete {
+            width: auto;
+            padding: 6px 12px;
+            background: #dc4444;
+        }
+
+        @media(max-width: 600px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>SpendWise 💰</h1>
+        <p>Your personal student budget tracker</p>
+    </header>
+
+    <section class="cards">
+        <div class="card">
+            <h3>Total Balance</h3>
+            <p id="balance">€0.00</p>
+        </div>
+
+        <div class="card">
+            <h3>Total Income</h3>
+            <p class="income" id="income">€0.00</p>
+        </div>
+
+        <div class="card">
+            <h3>Total Expenses</h3>
+            <p class="expense" id="expenses">€0.00</p>
+        </div>
+    </section>
+
+    <form id="transactionForm">
+        <h2>Add Transaction</h2>
+
+        <input id="description"
+               type="text"
+               placeholder="Description"
+               required>
+
+        <input id="amount"
+               type="number"
+               placeholder="Amount (€)"
+               min="0.01"
+               step="0.01"
+               required>
+
+        <select id="type">
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+        </select>
+
+        <select id="category">
+            <option>Food</option>
+            <option>Transport</option>
+            <option>Education</option>
+            <option>Shopping</option>
+            <option>Entertainment</option>
+            <option>Other</option>
+        </select>
+
+        <button type="submit">Add Transaction</button>
+    </form>
+
+    <section class="history">
+        <h2>Transaction History</h2>
+        <div id="transactionList">
+            <p>No transactions yet.</p>
+        </div>
+    </section>
+
+</div>
+
+<script>
+    let transactions = JSON.parse(
+        localStorage.getItem("transactions")
+    ) || [];
+
+    const form = document.getElementById("transactionForm");
+
+    form.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const transaction = {
+            id: Date.now(),
+            description: document.getElementById("description").value,
+            amount: Number(document.getElementById("amount").value),
+            type: document.getElementById("type").value,
+            category: document.getElementById("category").value
+        };
+
+        transactions.push(transaction);
+
+        saveData();
+        updateDashboard();
+        form.reset();
+    });
+
+    function saveData() {
+        localStorage.setItem(
+            "transactions",
+            JSON.stringify(transactions)
+        );
+    }
+
+    function updateDashboard() {
+        let income = 0;
+        let expenses = 0;
+
+        transactions.forEach(transaction => {
+            if (transaction.type === "income") {
+                income += transaction.amount;
+            } else {
+                expenses += transaction.amount;
+            }
+        });
+
+        document.getElementById("balance").textContent =
+            "€" + (income - expenses).toFixed(2);
+
+        document.getElementById("income").textContent =
+            "€" + income.toFixed(2);
+
+        document.getElementById("expenses").textContent =
+            "€" + expenses.toFixed(2);
+
+        displayTransactions();
+    }
+
+    function displayTransactions() {
+        const list = document.getElementById("transactionList");
+
+        list.innerHTML = "";
+
+        if (transactions.length === 0) {
+            list.innerHTML = "<p>No transactions yet.</p>";
+            return;
+        }
+
+        transactions.slice().reverse().forEach(transaction => {
+            const item = document.createElement("div");
+            item.className = "transaction";
+
+            const details = document.createElement("span");
+            details.textContent =
+                `${transaction.description} (${transaction.category})`;
+
+            const amount = document.createElement("strong");
+            amount.textContent =
+                `${transaction.type === "income" ? "+" : "-"}€${transaction.amount.toFixed(2)}`;
+
+            amount.className =
+                transaction.type === "income" ? "income" : "expense";
+
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "Delete";
+            deleteButton.className = "delete";
+
+            deleteButton.onclick = () => {
+                transactions = transactions.filter(
+                    t => t.id !== transaction.id
+                );
+
+                saveData();
+                updateDashboard();
+            };
+
+            item.append(details, amount, deleteButton);
+            list.appendChild(item);
+        });
+    }
+
+    updateDashboard();
+</script>
+
+</body>
+</html>
