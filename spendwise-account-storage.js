@@ -1,5 +1,5 @@
 
-const SpendWiseStorage = (() => {
+export const SpendWiseStorage = (() => {
   const USERS_KEY = "spendwise_addon_users";
   const SESSION_KEY = "spendwise_addon_session";
 
