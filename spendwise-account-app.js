@@ -1,3 +1,4 @@
+import { SpendWiseStorage } from './spendwise-account-storage.js';
 
 document.addEventListener("DOMContentLoaded", () => {
   const authSection = document.getElementById("authSection");
