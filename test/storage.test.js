@@ -1,0 +1,27 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {SpendWiseStorage} from '../spendwise-account-storage.js';
+import {addExpense,listExpenses,deleteFixedFee,listFixedFees,saveMonthlyBudget,getMonthlyBudget} from '../expensesService.js';
+const map=new Map();
+globalThis.localStorage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,String(v)),removeItem:k=>map.delete(k)};
+globalThis.window=new EventTarget();
+test('account isolation, authentication and local persistence',async()=>{
+ await SpendWiseStorage.register('alice','password1');
+ await SpendWiseStorage.register('bob','password2');
+ await assert.rejects(SpendWiseStorage.login('alice','wrong'));
+ await SpendWiseStorage.login('alice','password1');
+ await addExpense({amount:100,category:'Food',note:'Alice only',spent_at:'2026-12-07'});
+ await saveMonthlyBudget('2026-12-01',12345);
+ await deleteFixedFee('f1');
+ assert.equal((await listFixedFees()).length,2);
+ await assert.rejects(addExpense({amount:-1}));
+ SpendWiseStorage.logout();
+ await assert.rejects(listExpenses());
+ await SpendWiseStorage.login('bob','password2');
+ assert.equal((await listExpenses()).some(e=>e.note==='Alice only'),false);
+ assert.equal((await getMonthlyBudget('2026-12-01')).limit_amount,15000);
+ assert.equal((await listFixedFees()).length,3);
+ await SpendWiseStorage.login('alice','password1');
+ assert.equal((await listExpenses()).some(e=>e.note==='Alice only'),true);
+ assert.equal((await getMonthlyBudget('2026-12-01')).limit_amount,12345);
+});
